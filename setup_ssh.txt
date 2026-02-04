@@ -1,0 +1,76 @@
+# HƯỚNG DẪN CẤU HÌNH SSH TRÊN CISCO SWITCH
+# Thực hiện các lệnh sau trên CONSOLE của mỗi switch
+
+# ================================================================
+# BƯỚC 1: CẤU HÌNH TRÊN SW_CORE
+# ================================================================
+
+enable
+configure terminal
+hostname sw_core
+ip domain-name lab.local
+
+username fiv privilege 1 secret 123
+enable secret chuyenquyen
+crypto key generate rsa modulus 2048
+
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 10    
+
+line vty 0 4
+ transport input ssh
+ login local
+ exec-timeout 5 0
+ exit
+
+interface vlan 1
+ ip address 192.168.1.1 255.255.255.0 
+ no shutdown
+exit
+
+end
+write memory
+
+# ================================================================
+# BƯỚC 2: CẤU HÌNH TRÊN SW (Access Switch)
+# ================================================================
+
+enable
+configure terminal
+hostname sw
+ip domain-name lab.local
+
+username fiv privilege 1 secret 123
+enable secret chuyenquyen
+
+
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 10
+
+line vty 0 4
+ transport input ssh
+ login local
+ exec-timeout 5 0
+ exit
+
+interface vlan 1
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.1.1
+
+end
+write memory
+
+
+#=================================================
+# CÁCH TRUY CẬP SW ACCESS (PHẢI QUA SW_CORE)
+# 1) SSH vào core từ PC:
+#    ssh -l fiv 192.168.23.143
+# 2) Từ core, SSH vào access:
+#    ssh -l fiv 192.168.1.2
+
+
